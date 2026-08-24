@@ -1,0 +1,632 @@
+/*
+ * ランディングページのスタイル。
+ *
+ * アプリ本体（src/styles/global.css）とは独立させている。
+ * このページは説明が主目的なので、読みやすさを優先した別の設計にしてある。
+ * 外部フォントは読まない（表示が速く、通信も発生しない）。
+ */
+
+:root {
+  --bg: #0b0f17;
+  --bg-alt: #121926;
+  --card: #151d2b;
+  --fg: #f0f6fc;
+  --fg-muted: #a9b6c9;
+  /* カード（--card）の上で 4.44 しか無かったので上げた（5.67 / 4.99 / 5.2） */
+  --fg-subtle: #7c8da4;
+  --border: #253148;
+  --accent: #2dd4bf;
+  --accent-fg: #04211e;
+  /* アクセントを薄く混ぜた下地に載せる文字色。ダークは下地が明るくなる
+     ので --accent と同じで足りる（ライト側の定義も見ること） */
+  --accent-on-tint: #2dd4bf;
+  --warn: #fbbf24;
+  --ok: #4ade80;
+  --radius: 14px;
+
+  --font:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
+    'Yu Gothic UI', Meiryo, 'Noto Sans JP', system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f4f7fa;
+    --card: #ffffff;
+    --fg: #101828;
+    --fg-muted: #48546a;
+    /* 白地で 4.36、--bg-alt の上で 4.05 しか無かった。5.18 / 4.82 へ */
+    --fg-subtle: #616e80;
+    --border: #dde4ec;
+    /*
+     * アクセントは「白文字を載せるボタン」と「白地に置くリンク文字」の
+     * 両方で使う。#0d9488 はどちらも 3.74 しか出ない。1 段暗くして 5.47 にする。
+     * アプリ側（src/styles/global.css）と同じ判断。
+     */
+    --accent: #0f766e;
+    --accent-fg: #ffffff;
+    /*
+     * ライトでアクセントを 16〜18% 混ぜると下地が暗くなる。--accent を
+     * そのまま載せると .chip--accent が 4.37、手順の番号が 3.98 しか
+     * 出ない。1 段暗い色を当てて 5.51〜6.05 にする。
+     */
+    --accent-on-tint: #115e59;
+    /*
+     * 状態色は自分自身を 18% 混ぜた下地の上に文字として載る（.tag--done）。
+     * 元の値ではその組み合わせで 3.66〜3.92 しか出なかった。
+     * アプリ側と同じ濃さに揃えて 4.56〜5.08 にする。
+     */
+    --warn: #9a4708;
+    --ok: #136a34;
+    color-scheme: light;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--accent);
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ------------------------------------------------------------------- Hero */
+
+.hero {
+  padding: 64px 0 56px;
+  background:
+    radial-gradient(900px 420px at 15% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
+    var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero__inner {
+  text-align: center;
+}
+
+.hero__icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 30%);
+}
+
+.hero__title {
+  margin-top: 22px;
+  font-size: clamp(34px, 9vw, 50px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.hero__tagline {
+  margin-top: 14px;
+  color: var(--fg-muted);
+  font-size: clamp(15px, 4vw, 18px);
+  line-height: 1.75;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.chip {
+  padding: 5px 13px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.chip--accent {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  color: var(--accent-on-tint);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.hero__note {
+  margin-top: 20px;
+  color: var(--fg-subtle);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ----------------------------------------------------------------- Button */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 12px 26px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.12);
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn--sm {
+  /* 下限は 44px。実測は 46px だが、宣言が 44 を割っていると
+     余白を詰めたときに気付かないまま押しにくくなる */
+  min-height: 44px;
+  padding: 9px 18px;
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------- Section */
+
+.section {
+  padding: 56px 20px;
+}
+
+.section:nth-of-type(even) {
+  background: var(--bg-alt);
+  max-width: none;
+}
+
+/* 背景色が付く節でも本文幅を保つ */
+.section:nth-of-type(even) > * {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.section__title {
+  font-size: clamp(22px, 5.5vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.section__title::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 12px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.section__lead {
+  margin-top: 20px;
+  color: var(--fg-muted);
+  font-size: 15.5px;
+}
+
+.section__note {
+  margin-top: 18px;
+  color: var(--fg-subtle);
+  font-size: 13.5px;
+}
+
+/* --------------------------------------------------------------- Features */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.feature {
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.feature__mark {
+  font-size: 25px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.feature h3 {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.feature p {
+  margin-top: 8px;
+  color: var(--fg-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ------------------------------------------------------------------ Steps */
+
+.steps {
+  counter-reset: step;
+  margin-top: 26px;
+}
+
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 26px 52px;
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 1px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 50%;
+  color: var(--accent-on-tint);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 番号どうしを縦線でつなぐ */
+.steps > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 40px;
+  left: 17px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--border);
+}
+
+.steps h3 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.55;
+  padding-top: 3px;
+}
+
+.steps p {
+  margin-top: 6px;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+
+.steps p + p {
+  margin-top: 12px;
+}
+
+.steps--compact > li {
+  padding-bottom: 20px;
+}
+
+/* ------------------------------------------------------------------- Tabs */
+
+.tabs {
+  margin-top: 26px;
+}
+
+/* 見た目には出さないがキーボード操作を残すため画面外に置く */
+.tabs__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tabs__labels {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tabs__label {
+  flex: 1;
+  padding: 11px 12px;
+  border-radius: 10px;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.tabs__label:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.tabs__panel {
+  display: none;
+  padding-top: 8px;
+}
+
+#tab-ios:checked ~ .tabs__labels .tabs__label[for='tab-ios'],
+#tab-android:checked ~ .tabs__labels .tabs__label[for='tab-android'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+#tab-ios:checked ~ #panel-ios,
+#tab-android:checked ~ #panel-android {
+  display: block;
+}
+
+/* キーボードでタブを選んでいることが分かるように */
+.tabs__radio:focus-visible ~ .tabs__labels {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------- Callout */
+
+.callout {
+  margin-top: 22px;
+  padding: 15px 17px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout--warn {
+  border-left-color: var(--warn);
+}
+
+.callout p {
+  margin-top: 6px;
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 1px 8px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ------------------------------------------------------------------ Table */
+
+.table-scroll {
+  margin-top: 24px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.status-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.status-table thead th {
+  background: var(--bg-alt);
+  color: var(--fg-subtle);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status-table th,
+.status-table td {
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.7;
+}
+
+.status-table tbody th {
+  font-weight: 600;
+}
+
+.status-table tbody td {
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.status-table tr:last-child th,
+.status-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* -------------------------------------------------------------------- Tag */
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.tag--done {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--ok);
+}
+
+/*
+ * 「開発中」（--warn）と「予定」の見た目はここにあったが、開発状況の表が
+ * すべて「使えます」になったので消した。また未完成の機能が出たときは、
+ * --warn を 18% 混ぜた下地に --warn の文字だと 3.66 しか出ない（アプリ側の
+ * --warn と同じ濃さにして 4.56）ことだけ覚えておくこと。
+ */
+
+/* ---------------------------------------------------------------- Bullets */
+
+.bullets {
+  margin-top: 24px;
+}
+
+.bullets > li {
+  position: relative;
+  padding: 0 0 12px 26px;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+
+.bullets > li::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* ----------------------------------------------------------------- Footer */
+
+.footer {
+  padding: 48px 0 56px;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.footer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.footer__meta {
+  margin-top: 26px;
+  color: var(--fg-subtle);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+/*
+ * 文中のリンクにも指で押せる大きさを確保する。
+ *
+ * ライセンス表記へのリンクは実測で 178x17 しか無く、アプリ側で徹底している
+ * 44px を満たしていなかった（表示義務のある案内なので、押せないのは困る）。
+ * 見た目を変えたくないので、行の高さではなく **当たり判定だけ** を広げる。
+ * 疑似要素を重ねる方式はアプリ側（.tap44）と同じ考え方。
+ */
+.footer__meta a {
+  position: relative;
+  display: inline-block;
+}
+
+.footer__meta a::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* 横も 44px を下限にする。アプリ側（global.css の .tap44）と同じ値。
+     いまの対象（ライセンス表記リンク、実測 178px）は超えているが、
+     短いリンクを増やした瞬間にこちらだけ割る */
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

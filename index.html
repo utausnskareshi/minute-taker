@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <!--
+      OS の外観に合わせて 2 本置く。1 本だけだと、ライトの端末で
+      ページは白いのにブラウザの上端だけ濃紺、という食い違いが出る
+      （アプリ側で直したものの裏返しが、入口に残っていた）。
+      このページは data-theme を持たず @media だけで切り替わるので、
+      JS で直す口が無い。
+    -->
+    <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+
+    <!--
+      通信先の制限。この案内ページは外部を一切参照しない。
+      アプリ本体（app/index.html）は文字起こしモデルの配布元だけを許可している。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               img-src 'self' data:;
+               style-src 'self';
+               script-src 'none';
+               object-src 'none';
+               base-uri 'self';
+               form-action 'none'"
+    />
+
+
+    <title>Minute Taker — オフラインで動く議事録アプリ</title>
+    <meta
+      name="description"
+      content="会議の音声を録音して議事録にするスマートフォン向けアプリ。録音も文字起こしも端末の中だけで処理し、音声を外部に送信しません。インストール不要のPWA。"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Minute Taker — オフラインで動く議事録アプリ" />
+    <meta
+      property="og:description"
+      content="会議の音声を録音して議事録に。すべて端末内で処理するため、音声は外部に送信されません。"
+    />
+    <!-- SNS のクローラは相対 URL を解決しないため絶対 URL で指定する -->
+    <meta property="og:url" content="https://utausnskareshi.github.io/minute-taker/" />
+    <meta
+      property="og:image"
+      content="https://utausnskareshi.github.io/minute-taker/og-image.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/landing/styles.css" />
+  </head>
+
+  <body>
+    <!-- ================================================================ Hero -->
+    <header class="hero">
+      <div class="wrap hero__inner">
+        <img class="hero__icon" src="/icons/icon-192.png" width="88" height="88" alt="" />
+
+        <h1 class="hero__title">Minute Taker</h1>
+        <p class="hero__tagline">
+          会議の音声を録音して議事録にする、<br />オフラインで動くスマートフォン向けアプリ
+        </p>
+
+        <ul class="chips" aria-label="特徴">
+          <li class="chip chip--accent">端末内だけで処理</li>
+          <li class="chip">オフライン動作</li>
+          <li class="chip">インストール不要</li>
+          <li class="chip">複数話者を識別</li>
+        </ul>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="app/">アプリを開く</a>
+          <a class="btn" href="#install">導入手順を見る</a>
+        </div>
+
+        <p class="hero__note">
+          スマートフォンのブラウザで開いてホーム画面に追加すると、通常のアプリのように使えます。
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <!--
+        **開発中であることを最初に伝える。** README にしか書かないと、
+        公開 URL を直に開いた人には届かない。実機での検証が終わっていない段階で
+        「使えます」の表だけを見せると、大事な会議をこれ 1 本に任せてしまう。
+      -->
+      <section class="section wrap">
+        <div class="callout callout--warn">
+          <strong>開発中です（v0.5.0）</strong>
+          <p>
+            機能はひと通り動きますが、<strong>実機での検証が終わっていません</strong>。
+            大切な会議の記録をこれだけに頼らず、手書きのメモや他のレコーダーと
+            併用してください。保存するデータの形式は今後変わる可能性があり、
+            その場合は古いバックアップが読めなくなることがあります。
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================== 何ができる -->
+      <section class="section wrap">
+        <h2 class="section__title">どんなアプリか</h2>
+        <p class="section__lead">
+          会議や打ち合わせのときに、スマートフォンをテーブルの上に置いて録音します。
+          録音した音声はあとから文字にして、議事録として書き出せます。
+          音声の処理はすべて端末の中で行うため、録音がインターネットに出ることはありません。
+        </p>
+
+        <div class="grid">
+          <article class="feature">
+            <div class="feature__mark" aria-hidden="true">🎙</div>
+            <h3>置くだけで録音</h3>
+            <p>
+              テーブルに置いて録音を始めるだけ。離れた席の声を拾いやすいよう、
+              自動でマイクの感度を調整します。
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature__mark" aria-hidden="true">🛡</div>
+            <h3>録り逃さない設計</h3>
+            <p>
+              音声は 5 秒ごとに保存されるので、アプリが突然終了しても失われるのは最大 5 秒です。
+              着信でマイクを取られても自動で録音を再開します。
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature__mark" aria-hidden="true">✓</div>
+            <h3>その場で打刻</h3>
+            <p>
+              「決定事項」「ToDo」などをワンタップで記録。
+              あとからその時刻の音声にすぐ飛べるので、聞き直しが速くなります。
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature__mark" aria-hidden="true">👥</div>
+            <h3>複数話者の識別</h3>
+            <p>
+              誰が話したかを聞き分けて、発言者ごとに議事録を整えます。
+              声を事前に登録しておくと、実名で出力できます。
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature__mark" aria-hidden="true">📤</div>
+            <h3>スマホから転送</h3>
+            <p>
+              議事録と音声を、AirDrop・LINE・メール・Slack などへワンタップで送れます。
+              ファイルとして端末に保存することもできます。
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature__mark" aria-hidden="true">🔒</div>
+            <h3>外部に送信しない</h3>
+            <p>
+              録音・文字起こし・話者の識別のすべてを端末内で行います。
+              音声をサーバーに送る処理は実装されていません。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============================================================ 開発状況 -->
+      <section class="section wrap">
+        <h2 class="section__title">開発状況</h2>
+        <!--
+          **実装した機能をここへ反映し忘れないこと。**
+          文字起こしと話者の識別を実装したあとも、ここは長いあいだ「開発中」の
+          ままだった。アプリ本体（HomeScreen の「このバージョンでできること」）は
+          14261de で直したが、この案内ページには手が入っていなかった。
+          使える機能を「まだ使えない」と案内するのは、無い機能を宣伝するのと
+          同じくらい困る。
+        -->
+        <p class="section__lead">
+          段階的に作っています。予定していた機能はひと通り動くようになりましたが、
+          実機での検証は途中です。
+        </p>
+
+        <div class="table-scroll">
+          <table class="status-table">
+            <thead>
+              <tr>
+                <th scope="col">機能</th>
+                <th scope="col">状態</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">録音・打刻・音声の書き出しと転送</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <th scope="row">中断からの自動復旧</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <th scope="row">既存の音声ファイルの取り込み</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <th scope="row">文字起こし（端末内で実行）</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <th scope="row">話者の識別・声の事前登録</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <!-- 認識前にヒントを与えるのではなく、認識結果を置き換える方式 -->
+                <th scope="row">用語集による誤変換の置き換え</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <!-- PDF は専用の書き出しではなく、印刷画面から保存する経路 -->
+                <th scope="row">Word・字幕・PDF（印刷）での書き出し</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <th scope="row">決定事項・ToDo の自動抽出</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+              <tr>
+                <th scope="row">バックアップと復元（パスコード対応）</th>
+                <td><span class="tag tag--done">使えます</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ 導入手順 -->
+      <section class="section wrap" id="install">
+        <h2 class="section__title">スマートフォンへの導入手順</h2>
+        <p class="section__lead">
+          アプリストアは使いません。ブラウザで開いてホーム画面に追加するだけです。
+        </p>
+
+        <!-- JavaScript を使わずに切り替えるため、ラジオボタンで実装している -->
+        <div class="tabs">
+          <input class="tabs__radio" type="radio" name="os" id="tab-ios" checked />
+          <input class="tabs__radio" type="radio" name="os" id="tab-android" />
+
+          <div class="tabs__labels" role="tablist">
+            <label class="tabs__label" for="tab-ios">iPhone / iPad</label>
+            <label class="tabs__label" for="tab-android">Android</label>
+          </div>
+
+          <!-- iOS -->
+          <div class="tabs__panel" id="panel-ios">
+            <div class="callout callout--warn">
+              <strong>Safari で開いてください。</strong>
+              iPhone では Chrome や Firefox からホーム画面に追加してもアプリとして動きません。
+            </div>
+
+            <ol class="steps">
+              <li>
+                <h3>Safari でこのページを開く</h3>
+                <p>
+                  すでに Safari で見ている場合はそのまま次へ。別のブラウザの場合は、
+                  URL をコピーして Safari で開き直してください。
+                </p>
+              </li>
+              <li>
+                <h3>「アプリを開く」を押す</h3>
+                <p>アプリの画面が表示されます。</p>
+                <p><a class="btn btn--sm btn--primary" href="app/">アプリを開く</a></p>
+              </li>
+              <li>
+                <h3>共有ボタンから「ホーム画面に追加」</h3>
+                <p>
+                  画面下（または上）の共有ボタン
+                  <span class="kbd">⬆</span>
+                  を押し、メニューを下にたどって「ホーム画面に追加」を選びます。
+                  最後に右上の「追加」を押してください。
+                </p>
+              </li>
+              <li>
+                <h3>ホーム画面のアイコンから起動する</h3>
+                <p>
+                  以降はこのアイコンから起動してください。
+                  Safari のタブから開くよりも動作が安定し、オフラインでも使えます。
+                </p>
+              </li>
+              <li>
+                <h3>マイクの使用を許可する</h3>
+                <p>
+                  初回に録音を始めるとマイクの許可を求められます。「許可」を選んでください。
+                </p>
+              </li>
+            </ol>
+
+            <div class="callout">
+              <strong>長い会議を録るときは</strong>
+              <p>
+                設定アプリの「画面表示と明るさ」→「自動ロック」を長めにするか、
+                充電しながら録音してください。画面がロックされると録音が止まることがあります。
+              </p>
+            </div>
+          </div>
+
+          <!-- Android -->
+          <div class="tabs__panel" id="panel-android">
+            <div class="callout">
+              <strong>Chrome を推奨します。</strong>
+              Edge や Samsung Internet でも動作します。
+            </div>
+
+            <ol class="steps">
+              <li>
+                <h3>「アプリを開く」を押す</h3>
+                <p>アプリの画面が表示されます。</p>
+                <p><a class="btn btn--sm btn--primary" href="app/">アプリを開く</a></p>
+              </li>
+              <li>
+                <h3>「アプリをインストール」を選ぶ</h3>
+                <p>
+                  画面下部に案内が出たらそれを押します。出ない場合は、
+                  右上のメニュー <span class="kbd">⋮</span> から
+                  「アプリをインストール」または「ホーム画面に追加」を選んでください。
+                </p>
+              </li>
+              <li>
+                <h3>ホーム画面のアイコンから起動する</h3>
+                <p>以降はこのアイコンから起動してください。オフラインでも使えます。</p>
+              </li>
+              <li>
+                <h3>マイクの使用を許可する</h3>
+                <p>初回に録音を始めるとマイクの許可を求められます。「許可」を選んでください。</p>
+              </li>
+            </ol>
+
+            <div class="callout">
+              <strong>他のアプリから音声を送れます</strong>
+              <p>
+                ファイルアプリやボイスレコーダーの共有メニューに Minute Taker が現れます。
+                既存の録音をそのまま取り込めます。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 使い方 -->
+      <section class="section wrap">
+        <h2 class="section__title">使い方</h2>
+        <ol class="steps steps--compact">
+          <li>
+            <h3>端末をテーブルの中央に置く</h3>
+            <p>画面を上に向けて置きます。マイクを手や書類で覆わないようにしてください。</p>
+          </li>
+          <li>
+            <h3>「録音を開始」を押す</h3>
+            <p>
+              経過時間の下に「保存済み ○○:○○」が表示されます。
+              この数字が伸びていれば、確実に保存できています。
+            </p>
+          </li>
+          <li>
+            <h3>重要な場面で打刻する</h3>
+            <p>
+              「決定事項」「ToDo」「重要」などを押すと、その時刻が記録されます。
+              メモも一緒に残せます。
+            </p>
+          </li>
+          <li>
+            <h3>終了して書き出す</h3>
+            <p>
+              会議の詳細画面から「書き出し・転送」を押し、形式を選んで送信先を指定します。
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ========================================================== 動作要件 -->
+      <section class="section wrap">
+        <h2 class="section__title">動作要件</h2>
+        <div class="table-scroll">
+          <table class="status-table">
+            <tbody>
+              <tr>
+                <th scope="row">iPhone / iPad</th>
+                <td>iOS / iPadOS 16.4 以降、Safari で開くこと</td>
+              </tr>
+              <tr>
+                <th scope="row">Android</th>
+                <td>Android 10 以降、Chrome 最新版を推奨</td>
+              </tr>
+              <tr>
+                <th scope="row">空き容量</th>
+                <td>1 時間の録音で約 30MB（音質「標準」の場合）</td>
+              </tr>
+              <tr>
+                <th scope="row">通信</th>
+                <td>初回の読み込みのみ必要。以降はオフラインで動作します</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="section__note">
+          お使いの端末で動くかどうかは、アプリ内の「端末診断」で確認できます。
+          録音に必要な機能がそろっているか、文字起こしにどのくらい時間がかかるかを表示します。
+        </p>
+      </section>
+
+      <!-- ========================================================= プライバシー -->
+      <section class="section wrap">
+        <h2 class="section__title">プライバシー</h2>
+        <ul class="bullets">
+          <li>録音した音声・議事録・打刻は、すべてお使いの端末の中だけに保存されます。</li>
+          <li>音声を外部のサーバーへ送信する処理は実装されていません。</li>
+          <li>アクセス解析・広告・トラッキングは一切ありません。</li>
+          <li>アカウント登録は不要で、個人情報を入力する箇所もありません。</li>
+          <li>
+            データを他の端末へ移すには、書き出し機能を使って明示的にファイルとして送り出します。
+          </li>
+          <li>
+            アプリを削除するか、設定画面の「すべてのデータを削除」を実行すると、
+            保存されているデータは消えます。
+          </li>
+        </ul>
+        <div class="callout callout--warn">
+          <strong>会議を録音する際のお願い</strong>
+          <p>
+            録音は参加者の同意を得てから行ってください。
+            所属先の規定や取引先との取り決めがある場合は、それに従ってください。
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================================================== Footer -->
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer__actions">
+          <a class="btn btn--primary" href="app/">アプリを開く</a>
+          <a class="btn" href="https://github.com/utausnskareshi/minute-taker" rel="noopener"
+            >GitHub リポジトリ</a
+          >
+        </div>
+        <p class="footer__meta">
+          Minute Taker — MIT License<br />
+          ソースコードは GitHub で公開されています。<br />
+          <!--
+            同梱している第三者ソフトウェアの著作権表示。
+            ビルドの最小化でコメントが落ちるため、別ファイルとして配信している
+            （MIT / Apache-2.0 が求める表示義務を満たすため）。
+          -->
+          <a href="third-party-notices.txt">第三者ソフトウェアのライセンス表記</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

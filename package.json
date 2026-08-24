@@ -1,0 +1,51 @@
+{
+  "name": "minute-taker",
+  "version": "0.5.0",
+  "private": true,
+  "description": "オフラインで動作する複数話者対応の議事録PWA",
+  "type": "module",
+  "author": "歌うＬＩＮＥ彼氏",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/utausnskareshi/minute-taker.git"
+  },
+  "homepage": "https://utausnskareshi.github.io/minute-taker/",
+  "bugs": {
+    "url": "https://github.com/utausnskareshi/minute-taker/issues"
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "build:nocheck": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "test:vad": "esbuild src/transcribe/vad.ts --format=esm --outfile=scripts/.vad.build.mjs && node scripts/test_vad.mjs",
+    "test:wav": "esbuild src/audio/wav.ts --bundle --format=esm --outfile=scripts/.wav.build.mjs && node scripts/test_wav.mjs",
+    "test:cluster": "esbuild src/diarize/cluster.ts --format=esm --outfile=scripts/.cluster.build.mjs && node scripts/test_cluster.mjs",
+    "test:summary": "esbuild src/summary/extract.ts --bundle --format=esm --outfile=scripts/.summary.build.mjs && node scripts/test_summary.mjs",
+    "test:retention": "esbuild src/storage/retention.ts --bundle --format=esm --outfile=scripts/.retention.build.mjs && node scripts/test_retention.mjs",
+    "test:crypto": "esbuild src/storage/crypto.ts --bundle --format=esm --outfile=scripts/.crypto.build.mjs && node scripts/test_crypto.mjs",
+    "test:cleanup": "esbuild src/transcribe/cleanup.ts --bundle --format=esm --outfile=scripts/.cleanup.build.mjs && node scripts/test_cleanup.mjs",
+    "test:recommend": "esbuild src/models/recommend.ts --bundle --format=esm --outfile=scripts/.recommend.build.mjs && node scripts/test_recommend.mjs",
+    "test:parts": "esbuild src/storage/meetings.ts --bundle --format=esm --outfile=scripts/.parts.build.mjs && node scripts/test_parts.mjs",
+    "test:zip": "esbuild src/export/zip.ts --bundle --format=esm --outfile=scripts/.zip.build.mjs && esbuild src/export/unzip.ts --bundle --format=esm --outfile=scripts/.unzip.build.mjs && node scripts/test_zip.mjs",
+    "test": "node -e \"if(!require('node:fs').existsSync('scripts/test_vad.mjs')){console.log('テストはこのリポジトリに含まれていません。scripts/ は配信に不要なため .gitignore で除外しています（アプリのビルドと公開には影響しません）。');process.exit(1)}\" && npm run test:vad && npm run test:wav && npm run test:cluster && npm run test:summary && npm run test:retention && npm run test:crypto && npm run test:cleanup && npm run test:recommend && npm run test:parts && npm run test:zip",
+    "icons": "python scripts/gen_icons.py"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "@webgpu/types": "^0.1.71",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0",
+    "vite-plugin-pwa": "^1.0.0"
+  }
+}

@@ -1,0 +1,73 @@
+name: Deploy to GitHub Pages
+
+# main へ push すると自動でビルドして GitHub Pages に公開する。
+# 手元で dist をコミットする必要はない。
+
+on:
+  push:
+    branches: [main]
+  # 「Actions」タブから手動実行もできるようにしておく
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時に複数のデプロイが走らないようにする。
+# 走っている途中のものは中断せず、完了を待つ（公開状態を壊さないため）。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ビルド
+    runs-on: ubuntu-latest
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@v4
+
+      # Pages の設定はビルドより先に行う。
+      #
+      # 理由は 2 つ。
+      #  - 設定が済んでいないと必ずここで失敗するので、2 分かけてビルドしてから
+      #    落ちるより、15 秒で分かるほうがよい
+      #  - enablement: true を付けると、Settings → Pages を手で設定していなくても
+      #    この時点で有効化される（最初の公開でつまずく原因のほとんどがこれ）
+      - name: Pages を有効にして設定を読み込む
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Node.js を用意
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 依存関係をインストール
+        run: npm ci
+
+      - name: 型チェック
+        run: npm run typecheck
+
+      - name: ビルド
+        run: npm run build:nocheck
+
+      - name: 成果物をアップロード
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: 公開
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages へ公開
+        id: deployment
+        uses: actions/deploy-pages@v4

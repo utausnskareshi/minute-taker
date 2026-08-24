@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover: iPhone のノッチ／ホームインジケータ領域を safe-area-inset で扱う -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <!--
+      両方を宣言する。「端末に合わせる」を選ぶとライトでも表示されるため、
+      dark だけにしておくと入力欄やスクロールバーの既定配色が暗いまま残る。
+      先に dark を書くのは、JS が走る前の初期表示（起動中の画面）が
+      ダークの配色で描かれているため。
+    -->
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0B0F17" />
+    <meta name="description" content="オフラインで動作する複数話者対応の議事録アプリ" />
+    <meta name="robots" content="noindex" />
+
+    <!--
+      通信先の制限（Content Security Policy）
+
+      「音声が外部に出ていない」ことを、コードを読まずに検証できる状態にするための宣言。
+      connect-src に載っていない宛先へは、実装を間違えてもブラウザが送らせない。
+
+        huggingface.co / *.hf.co … 文字起こしモデルの配布元。
+          実体は別ホスト（us.aws.cdn.hf.co など地域で変わる）へ転送されるため、
+          転送先も許可しないとダウンロードが途中で失敗する
+        blob: … 推論エンジンの読み込みとワーカーの生成、音声の再生に使う
+        'wasm-unsafe-eval' … WebAssembly の実行に必要
+        'unsafe-inline'（style） … 画面が style 属性を使っているため
+
+      録音した音声の送信先はどこにも無い。ここに宛先が増えていないかを見れば、
+      外部送信が入り込んでいないことを確認できる。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               connect-src 'self' blob: https://huggingface.co https://*.huggingface.co https://*.hf.co;
+               script-src 'self' blob: 'wasm-unsafe-eval';
+               worker-src 'self' blob:;
+               style-src 'self' 'unsafe-inline';
+               img-src 'self' data: blob:;
+               media-src 'self' blob:;
+               font-src 'self';
+               object-src 'none';
+               base-uri 'self';
+               form-action 'self'"
+    />
+
+    <!-- iOS スタンドアロン (ホーム画面から起動) 設定 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Minute Taker" />
+    <!-- iOS はスリープ中の録音停止が起きやすいため、画面ロック抑止を別途 JS で行う -->
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../favicon.ico" sizes="32x32" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+
+    <title>Minute Taker</title>
+  </head>
+  <body>
+    <div id="root">
+      <!-- JS 読み込み前に表示される初期画面。読み込み完了後に置き換わる -->
+      <div class="boot-splash">
+        <div class="boot-splash__mark" aria-hidden="true"></div>
+        <p class="boot-splash__text">Minute Taker を起動中…</p>
+      </div>
+    </div>
+    <noscript>
+      <p style="padding: 24px; color: #f0f6fc; font-family: sans-serif">
+        このアプリは JavaScript が必要です。ブラウザの設定で JavaScript を有効にしてください。
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

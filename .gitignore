@@ -1,0 +1,31 @@
+node_modules/
+dist/
+dev-dist/
+
+# コードレビューの中間成果（セッション中断時の復旧用）
+.review/
+*.local
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# npm test が esbuild で作る中間ファイル（scripts/ ごと除外しているが、
+# 仮公開をやめて scripts/ を戻したときに取りこぼさないよう残しておく）
+scripts/.*.build.mjs
+
+# アイコンはリポジトリに含める方針なので除外しない（public/icons/ など）
+
+# 実機確認のための仮公開。配信に要らないものは手元だけに置く。
+#
+# ここに挙げたものはビルドにもデプロイにも関わらない
+# （.github/workflows/deploy.yml が走らせるのは typecheck と build だけ）。
+# 手元のフォルダからは消えないので、設計資料も npm test もそのまま使える。
+/docs/
+/scripts/
